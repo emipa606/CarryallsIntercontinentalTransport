@@ -35,8 +35,8 @@ public static class SPTuples
         private static readonly IEqualityComparer<T1> FirstComparer = EqualityComparer<T1>.Default;
         private static readonly IEqualityComparer<T2> SecondComparer = EqualityComparer<T2>.Default;
 
-        public T1 First { get; } = first;
-        public T2 Second { get; } = second;
+        protected T1 First { get; } = first;
+        protected T2 Second { get; } = second;
 
         public static bool operator ==(SPTuple<T1, T2> o1, SPTuple<T1, T2> o2)
         {
@@ -87,7 +87,7 @@ public static class SPTuples
         private static readonly IEqualityComparer<T2> SecondComparer = EqualityComparer<T2>.Default;
         private static readonly IEqualityComparer<T3> ThirdComparer = EqualityComparer<T3>.Default;
 
-        public T3 Third { get; } = third;
+        private T3 Third { get; } = third;
 
         public static bool operator ==(SPTuple<T1, T2, T3> o1, SPTuple<T1, T2, T3> o2)
         {
@@ -190,7 +190,7 @@ public static class SPTuples
                    EqualityComparer<T2>.Default.Equals(second, other.second);
         }
 
-        public bool Equals(Pair<T1, T2> other)
+        private bool Equals(Pair<T1, T2> other)
         {
             return EqualityComparer<T1>.Default.Equals(first, other.First) &&
                    EqualityComparer<T2>.Default.Equals(second, other.Second);

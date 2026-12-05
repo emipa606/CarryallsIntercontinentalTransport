@@ -7,7 +7,7 @@ namespace SRTS;
 [StaticConstructorOnStartup]
 public class FallingBomb : ThingWithComps
 {
-    protected static MaterialPropertyBlock shadowPropertyBlock = new();
+    private static readonly MaterialPropertyBlock shadowPropertyBlock = new();
 
     private readonly float explosionRadius;
 
@@ -16,8 +16,6 @@ public class FallingBomb : ThingWithComps
     private readonly CompProperties_Explosive props;
 
     public float angle;
-
-    protected Material cachedShadowMaterial;
 
     protected Graphic graphicInt;
 
@@ -31,7 +29,7 @@ public class FallingBomb : ThingWithComps
 
     public int ticksRemaining;
 
-    public FallingBomb()
+    protected FallingBomb()
     {
     }
 
@@ -54,16 +52,16 @@ public class FallingBomb : ThingWithComps
 
     public override Vector3 DrawPos => DrawBombFalling(base.DrawPos, ticksRemaining, angle, speed);
 
-    protected Material ShadowMaterial
+    private Material ShadowMaterial
     {
         get
         {
             if (texPathShadow != null && !texPathShadow.NullOrEmpty())
             {
-                cachedShadowMaterial = MaterialPool.MatFrom(texPathShadow, ShaderDatabase.Transparent);
+                field = MaterialPool.MatFrom(texPathShadow, ShaderDatabase.Transparent);
             }
 
-            return cachedShadowMaterial;
+            return field;
         }
     }
 
@@ -82,7 +80,7 @@ public class FallingBomb : ThingWithComps
         DrawDropSpotShadow();
     }
 
-    protected void DrawDropSpotShadow()
+    private void DrawDropSpotShadow()
     {
         if (ShadowMaterial is null)
         {
@@ -93,7 +91,7 @@ public class FallingBomb : ThingWithComps
             ticksRemaining);
     }
 
-    protected static void DrawDropSpotShadow(Vector3 center, Rot4 rot, Material material, Vector2 shadowSize,
+    private static void DrawDropSpotShadow(Vector3 center, Rot4 rot, Material material, Vector2 shadowSize,
         int ticksToImpact)
     {
         if (rot.IsHorizontal)
@@ -178,7 +176,7 @@ public class FallingBomb : ThingWithComps
         }
     }
 
-    public static Vector3 DrawBombFalling(Vector3 center, int ticksToImpact, float angle, float speed)
+    private static Vector3 DrawBombFalling(Vector3 center, int ticksToImpact, float angle, float speed)
     {
         var dist = ticksToImpact * speed;
         return center + (Vector3Utility.FromAngleFlat(angle - 90f) * dist);

@@ -29,8 +29,8 @@ public class FallingBombCE : FallingBomb
         hitPointsInt = reference.HitPoints;
         CEprops = comp;
         this.CEcomp = CEcomp;
-        explosionRadius = (float)AccessTools.Field(SRTSHelper.CompProperties_ExplosiveCE, "explosionRadius")
-            .GetValue(comp);
+        explosionRadius = (float)(AccessTools.Field(SRTSHelper.CompProperties_ExplosiveCE, "explosionRadius")
+            .GetValue(comp) ?? 0f);
         this.texPathShadow = texPathShadow;
     }
 

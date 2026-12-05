@@ -20,7 +20,6 @@ public static class StartUp
     {
         var harmony = new Harmony("SRTSExpanded.smashphil.neceros");
         harmony.PatchAll(Assembly.GetExecutingAssembly());
-        //Harmony.DEBUG = true;
     }
 
     /// <summary>
@@ -238,8 +237,8 @@ public static class StartUp
 
         var ship = ___transporters
             .Find(x => x.innerContainer.First(y => y.TryGetComp<CompLaunchableSRTS>() != null) != null)
-            .innerContainer.First(z => z.TryGetComp<CompLaunchableSRTS>() != null);
-        __result = SRTSMod.GetStatFor<float>(ship.def.defName, StatName.flightSpeed) / num;
+            ?.innerContainer.First(z => z.TryGetComp<CompLaunchableSRTS>() != null);
+        __result = SRTSMod.GetStatFor<float>(ship?.def.defName, StatName.flightSpeed) / num;
         return false;
     }
 
@@ -333,17 +332,17 @@ public static class StartUp
 
     public static void DrawBombingTargeter()
     {
-        SRTSHelper.targeter.TargeterOnGUI();
+        SRTSHelper.Targeter.TargeterOnGUI();
     }
 
     public static void ProcessBombingInputEvents()
     {
-        SRTSHelper.targeter.ProcessInputEvents();
+        SRTSHelper.Targeter.ProcessInputEvents();
     }
 
     public static void BombTargeterUpdate()
     {
-        SRTSHelper.targeter.TargeterUpdate();
+        SRTSHelper.Targeter.TargeterUpdate();
     }
 
     public static bool CustomSRTSMassCapacity(ref float __result, List<CompTransporter> ___transporters)
@@ -504,7 +503,7 @@ public static class StartUp
     public static void CustomPrerequisitesCompleted(ResearchProjectDef __instance, ref bool __result,
         List<ResearchProjectDef> ___prerequisites)
     {
-        if (!SRTSHelper.ContainedInDefProjects(__instance) || ___prerequisites == null || __result is false)
+        if (!SRTSHelper.ContainedInDefProjects(__instance) || ___prerequisites == null || !__result)
         {
             return;
         }

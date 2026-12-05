@@ -11,7 +11,5 @@ internal static class InitializeDefProperties
         SRTS_ModSettings.CheckNewDefaultValues();
         SRTSHelper.PopulateDictionary();
         SRTSHelper.PopulateAllowedBombs();
-
-        //ModCompatibilityInitialized();
     }
 }

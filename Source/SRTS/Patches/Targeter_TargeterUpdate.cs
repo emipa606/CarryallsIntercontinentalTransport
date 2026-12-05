@@ -4,9 +4,8 @@ using RimWorld;
 namespace SRTS.Patches;
 
 [HarmonyPatch(typeof(Targeter), nameof(Targeter.TargeterUpdate))]
-public static class Targeter_TargeterUpdate_Patch
+public static class Targeter_TargeterUpdate
 {
-    [HarmonyPostfix]
     public static void Postfix()
     {
         StartUp.BombTargeterUpdate();

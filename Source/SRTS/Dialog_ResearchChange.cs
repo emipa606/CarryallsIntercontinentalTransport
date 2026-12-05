@@ -67,8 +67,5 @@ public class Dialog_ResearchChange : Window
 
     public override void PreClose()
     {
-        /*if (addedResearch)
-            Messages.Message("RestartGameResearch".Translate(), MessageTypeDefOf.CautionInput, false);*/
-        //Uncomment to send message to restart game if research has been changed
     }
 }

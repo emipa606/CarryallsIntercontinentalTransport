@@ -1,70 +1,85 @@
-# GitHub Copilot Instructions for Carryalls: Intercontinental Transport (Continued)
+.github/copilot-instructions.md
+
+# Carryalls | Intercontinental Transport (Continued) GitHub Copilot Instructions
 
 ## Mod Overview and Purpose
 
-**Carryalls: Intercontinental Transport (Continued)** is a RimWorld mod that introduces a series of VTOL aircraft, known as carryalls, to enhance intercontinental transportation within the game. The mod aims to transform RimWorld’s caravan system, especially for late-game situations, by providing advanced, albeit overpowered, transportation options. This is targeted to make the game more engaging and dynamic in terms of global travel capabilities.
-
-The creation enjoys visual inspirations from classic video games like Command and Conquer, with original artwork designed to fit seamlessly into the RimWorld universe.
+Carryalls | Intercontinental Transport (Continued) is a RimWorld mod that introduces several types of VTOL aircrafts designed for intercontinental transport. This mod serves as an update to the original Carryalls mod and adds new features while working with the Transport Shuttle Standalone mod.
 
 ## Key Features and Systems
 
-1. **Variety of Carryall Models:**
-   - *Standard Carryall*: A basic, non-orbital, space shuttle replica.
-   - *Ox Carryall*: Mass transport with large storage and a small turret.
-   - *Vertigo Carryall*: Optimized for rapid assaults, with limited storage but includes a minigun turret.
-   - *Kirov Airship*: Slow but terrain-agnostic movement, sometimes triggers battlefield explosions.
+- **Standard Carryall**: A minor replica model of the standard space shuttle from the stellar empire, with no orbital navigation capabilities.
+- **Ox Carryall**: A rare model used by ancient civilizations for mass transportation, equipped with a small turret.
+- **Vertigo Carryall**: A rare model optimized for assault operations, equipped with a minigun turret.
+- **Kirov Airship**: An airship model used by ancient civilizations that can cross sea and mountains unaffected by terrain.
 
-2. **Gameplay Mechanics:**
-   - Carryalls follow drop pod mechanics—only items in stockpile zones are recognized.
-   - Onboard turrets consume significant fuel; managing fuel is crucial.
-   - Landing creates a 1x1 tile dead zone, potentially damaging entities within this space.
-
-3. **Integration and Compatibility:**
-   - Works well with mods like Better Explosions and Set Up Camp.
-   - Known conflicts with mods such as SRTS Expanded, Transport Shuttle due to core code similarities.
-
-4. **Known Issues:**
-   - Automatic payload drop upon landing.
-   - Boarding issues need cargo reset after weight or seat denial.
-   - Discontinued support for vanilla 1.6 due to similar features now existing.
+The mod also includes features such as turrets, drop zones, and various art assets inspired by Command and Conquer.
 
 ## Coding Patterns and Conventions
 
-- Class Naming: Follows PascalCase, e.g., `Public class CompProperties_Carryall`.
-- Method Naming: Uses camelCase, e.g., `private void dropCarryall`.
-- Code files are organized by functionality and feature distinct class groups to separate logic layers.
+- **C# Files**: The mod uses C# to define various components, properties, and behaviors for the carryall aircrafts. Key files include:
+  - `CompProperties_Carryall.cs`
+  - `CarryallArrivalAction_LandInSpecificCell.cs`
+  - `BomberSkyfallerMaker.cs`
+  - `BomberSkyfaller.cs`
+  - `BombingType.cs`
+
+- **XML Integration**: The mod uses XML to define various game elements such as damage definitions, research projects, sound definitions, and thing definitions. Key files include:
+  - `Damages_Carryall.xml`
+  - `Research.xml`
+  - `World_Oneshots_Misc.xml`
+  - `Buildings_Carryalls.xml`
+  - `Things_Carryalls.xml`
+
+- **Harmony Patching**: The mod uses Harmony, a popular patching library for RimWorld mods, to integrate with vanilla game mechanics and other mods. This ensures compatibility and allows for custom behavior modifications.
 
 ## XML Integration
 
-XML files are utilized for defining in-game objects and parameters. Ensure XML includes all necessary def tags:
-- `ThingDef` for carryall vehicles.
-- `CompProperties` for component attributes.
-- Ensure consistency across def XML files to prevent data mismatch.
+- **DamageDefs**: Define damage types and fleck effects for the carryall aircrafts.
+- **Research**: Define research projects required to unlock the carryall aircrafts.
+- **SoundDefs**: Define sound effects for various carryall actions.
+- **ThingDefs**: Define the properties and behaviors of the carryall aircrafts, including turrets and drop zones.
 
 ## Harmony Patching
 
-- Harmony is employed to adjust game functionality where default behaviors do not align with mod requirements.
-- For developers using Harmony, make sure patches do not interfere with core methods causing compatibility issues with other mods.
-- Example: Multiple classes such as `HarmonyTest` are used to manage and isolate various patches.
+Harmony is used extensively in the mod to patch vanilla game methods and other mods. This allows the mod to:
+
+- Integrate with the Transport Shuttle Standalone mod.
+- Modify game mechanics such as item recognition and turreted behavior.
+- Ensure compatibility with recommended mods like Better Explosions and Set Up Camp.
 
 ## Suggestions for Copilot
 
-1. **Automate XML Definitions:**
-   - Use Copilot suggestions to auto-create XML structure for new carryall models.
-   - Suggest improvements or missing tags if XML validation indicates errors.
+When using GitHub Copilot to assist with Carryalls | Intercontinental Transport, consider the following:
 
-2. **Improve Harmony Debugging:**
-   - Provide Copilot with context on patches to suggest meaningful debug code.
-   - Automate logging for harmony patches to catch runtime exceptions.
+- **Focus on C# Files**: When generating code snippets, prioritize C# files as they contain the core logic for the carryall aircrafts.
+- **Utilize XML Templates**: When generating XML files, use templates that follow the mod's XML structure and conventions.
+- **Integrate Harmony Patches**: When generating Harmony patches, ensure they are compatible with the mod's existing patches and do not conflict with other mods.
+- **Follow Coding Conventions**: Adhere to the mod's coding patterns and conventions to maintain consistency and readability.
+- **Test and Validate**: After generating code snippets, thoroughly test and validate them within the RimWorld game environment to ensure they function as intended.
 
-3. **Streamline Fuel Management:**
-   - Offer suggestions to optimize fuel usage routines to align with recommended gameplay mechanics.
-   
-4. **Enhance User Interface:**
-   - Generate UI enhancements via Copilot for better interaction with the carryall menu and settings.
+By following these guidelines, you can effectively use GitHub Copilot to enhance and maintain the Carryalls | Intercontinental Transport mod.
 
-5. **Resolve Known Issues:**
-   - Utilize Copilot’s pattern recognition to identify potential fixes for the automatic payload drop issue.
-   - Assist in refactoring or suggesting alternative methods for boarding logic errors.
+## Project Solution Guidelines
+- Relevant mod XML files are included as Solution Items under the solution folder named XML, these can be read and modified from within the solution.
+- Use these in-solution XML files as the primary files for reference and modification.
+- The `.github/copilot-instructions.md` file is included in the solution under the `.github` solution folder, so it should be read/modified from within the solution instead of using paths outside the solution. Update this file once only, as it and the parent-path solution reference point to the same file in this workspace.
+- When making functional changes in this mod, ensure the documented features stay in sync with implementation; use the in-solution `.github` copy as the primary file.
+- In the solution is also a project called Assembly-CSharp, containing a read-only version of the decompiled game source, for reference and debugging purposes.
+- For any new documentation, update this copilot-instructions.md file rather than creating separate documentation files.
 
-By following these guidelines, you can ensure that Copilot's assistance complements and enhances development efforts for this modding project.
+
+## Temporary files
+
+- Do not create temporary files, build output, test artifacts, or Copilot session
+  folders inside the mod root.
+- Store temporary artifacts under `%USERPROFILE%\CopilotTemp\[modname]`.
+- Direct build and test output there as well, without changing project settings.
+- Clean up task-specific temporary artifacts when finished.
+
+## Hard rules (must follow)
+- Do NOT run commands that modify the repo (no git commit, git apply, dotnet format) unless explicitly asked.
+- Prefer minimal reads: read only the smallest code region needed (around the suspicious lines).
+- When mentioning SonarQube issues, automatically use the SonarQube MCP service to fetch and address issues instead of making inferred fixes without querying SonarQube first.
+- When mentioning the rimworld log, automatically use the Rimworld MCP service to fetch the log.
+

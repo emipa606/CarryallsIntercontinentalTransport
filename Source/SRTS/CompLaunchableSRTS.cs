@@ -15,7 +15,7 @@ namespace SRTS;
 [StaticConstructorOnStartup]
 public class CompLaunchableSRTS : ThingComp
 {
-    public static readonly Texture2D TargeterMouseAttachment =
+    private static readonly Texture2D TargeterMouseAttachment =
         ContentFinder<Texture2D>.Get("UI/Overlays/LaunchableMouseAttachment");
 
     private static readonly Texture2D LaunchCommandTex = ContentFinder<Texture2D>.Get("UI/Commands/LaunchShip");
@@ -28,7 +28,7 @@ public class CompLaunchableSRTS : ThingComp
 
     public CompProperties_LaunchableSRTS SRTSProps => (CompProperties_LaunchableSRTS)props;
     public Building FuelingPortSource => (Building)parent;
-    public bool ConnectedToFuelingPort => FuelingPortSource != null;
+    private bool ConnectedToFuelingPort => FuelingPortSource != null;
 
     public bool FuelingPortSourceHasAnyFuel =>
         ConnectedToFuelingPort && FuelingPortSource.GetComp<CompRefuelable>().HasFuel;
@@ -39,27 +39,15 @@ public class CompLaunchableSRTS : ThingComp
 
     public Thing FirstThingLeftToLoad => Transporter.FirstThingLeftToLoad;
 
-    public List<CompTransporter> TransportersInGroup => [parent.TryGetComp<CompTransporter>()];
+    private List<CompTransporter> TransportersInGroup => [parent.TryGetComp<CompTransporter>()];
 
     public bool AnyInGroupHasAnythingLeftToLoad => Transporter.AnyInGroupHasAnythingLeftToLoad;
 
     public Thing FirstThingLeftToLoadInGroup => Transporter.FirstThingLeftToLoadInGroup;
 
-    public bool AnyInGroupIsUnderRoof
+    private bool AnyInGroupIsUnderRoof
     {
-        get
-        {
-            var transportersInGroup = TransportersInGroup;
-            foreach (var compTransporter in transportersInGroup)
-            {
-                if (compTransporter.parent.Position.Roofed(parent.Map))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
+        get { return TransportersInGroup.Any(compTransporter => compTransporter.parent.Position.Roofed(parent.Map)); }
     }
 
     public CompTransporter Transporter
@@ -72,11 +60,11 @@ public class CompLaunchableSRTS : ThingComp
         }
     }
 
-    public float FuelingPortSourceFuel => !ConnectedToFuelingPort ? 0.0f : parent.GetComp<CompRefuelable>().Fuel;
+    private float FuelingPortSourceFuel => !ConnectedToFuelingPort ? 0.0f : parent.GetComp<CompRefuelable>().Fuel;
 
-    public bool AllInGroupConnectedToFuelingPort => true;
+    public static bool AllInGroupConnectedToFuelingPort => true;
 
-    public bool AllFuelingPortSourcesInGroupHaveAnyFuel => true;
+    public static bool AllFuelingPortSourcesInGroupHaveAnyFuel => true;
 
     private float FuelInLeastFueledFuelingPortSource
     {
@@ -157,7 +145,6 @@ public class CompLaunchableSRTS : ThingComp
             parent.Rotation = Rot4.West;
         }
 
-        //
         parent.Map.mapDrawer.MapMeshDirty(parent.Position, MapMeshFlagDefOf.Buildings | MapMeshFlagDefOf.Things);
     }
 
@@ -166,31 +153,9 @@ public class CompLaunchableSRTS : ThingComp
         thingsInsideShip.Add(thing);
     }
 
-    /*
-    private void TryLaunch()
-    {
-        if (SRTSProps.needsConfirmation)
-        {
-            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("CA_ConfirmationScreen".Translate(), DoLaunchAction));
-        }
-        else
-        {
-            DoLaunchAction();
-        }
-    }
-    */
-
     private void DoLaunchAction()
     {
-        var num = 0;
-        foreach (var t in Transporter.innerContainer)
-        {
-            if (t is Pawn { IsColonist: true })
-            {
-                num++;
-            }
-        }
-
+        var num = Transporter.innerContainer.Count(t => t is Pawn { IsColonist: true });
         if (SRTSMod.mod.settings.passengerLimits)
         {
             if (num < SRTSMod.GetStatFor<int>(parent.def.defName, StatName.minPassengers))
@@ -307,13 +272,13 @@ public class CompLaunchableSRTS : ThingComp
         var innerContainerList = Transporter.innerContainer;
         float currentMass = 0;
         float extraMass = 0;
-        if (!leftLoadList.NullOrEmpty())
+        if (!leftLoadList.NullOrEmpty() && leftLoadList != null)
         {
             currentMass = CollectionsMassCalculator.MassUsage(leftLoadList.SelectMany(t => t.things).ToList(),
                 IgnorePawnsInventoryMode.IgnoreIfAssignedToUnload, true);
         }
 
-        if (!innerContainerList.NullOrEmpty())
+        if (!innerContainerList.NullOrEmpty() && innerContainerList != null)
         {
             extraMass = CollectionsMassCalculator.MassUsage(innerContainerList.ToList(),
                 IgnorePawnsInventoryMode.IgnoreIfAssignedToUnload, true);
@@ -366,12 +331,9 @@ public class CompLaunchableSRTS : ThingComp
 
     public override IEnumerable<FloatMenuOption> CompMultiSelectFloatMenuOptions(IEnumerable<Pawn> selPawns)
     {
-        foreach (var pawn in selPawns)
+        foreach (var pawn in selPawns.Where(pawn => pawn.CanReach(parent, PathEndMode.Touch, Danger.Deadly)))
         {
-            if (pawn.CanReach(parent, PathEndMode.Touch, Danger.Deadly))
-            {
-                tmpAllowedPawns.Add(pawn);
-            }
+            tmpAllowedPawns.Add(pawn);
         }
 
         if (!tmpAllowedPawns.Any())
@@ -415,23 +377,23 @@ public class CompLaunchableSRTS : ThingComp
     public override string CompInspectStringExtra()
     {
         var sb = new StringBuilder();
-        if (!LoadingInProgressOrReadyToLaunch)
+        if (LoadingInProgressOrReadyToLaunch)
         {
-        }
-        else if (!AllInGroupConnectedToFuelingPort)
-        {
-            sb.AppendLine("NotReadyForLaunch".Translate() + ": " +
-                          "NotAllInGroupConnectedToFuelingPort".Translate() + ".");
-        }
-        else if (!AllFuelingPortSourcesInGroupHaveAnyFuel)
-        {
-            sb.AppendLine("NotReadyForLaunch".Translate() + ": " +
-                          "NotAllFuelingPortSourcesInGroupHaveAnyFuel".Translate() + ".");
-        }
-        else if (AnyInGroupHasAnythingLeftToLoad)
-        {
-            sb.AppendLine("NotReadyForLaunch".Translate() + ": " +
-                          "TransportPodInGroupHasSomethingLeftToLoad".Translate() + ".");
+            if (!AllInGroupConnectedToFuelingPort)
+            {
+                sb.AppendLine("NotReadyForLaunch".Translate() + ": " +
+                              "NotAllInGroupConnectedToFuelingPort".Translate() + ".");
+            }
+            else if (!AllFuelingPortSourcesInGroupHaveAnyFuel)
+            {
+                sb.AppendLine("NotReadyForLaunch".Translate() + ": " +
+                              "NotAllFuelingPortSourcesInGroupHaveAnyFuel".Translate() + ".");
+            }
+            else if (AnyInGroupHasAnythingLeftToLoad)
+            {
+                sb.AppendLine("NotReadyForLaunch".Translate() + ": " +
+                              "TransportPodInGroupHasSomethingLeftToLoad".Translate() + ".");
+            }
         }
 
         sb.AppendLine("ReadyForLaunch".Translate());
@@ -468,9 +430,6 @@ public class CompLaunchableSRTS : ThingComp
                         if (target.WorldObject != null &&
                             target.WorldObject.GetType().IsAssignableFrom(SRTSHelper.SpaceSiteType))
                         {
-                            /*if (this.parent.TryGetComp<CompRefuelable>().FuelPercentOfMax >= ((SRTSHelper.SpaceSite.worldObjectClass)target.WorldObject).fuelCost / 100f)
-                                return null;
-                            return "MessageShuttleNeedsMoreFuel".Translate(((SpaceSite)target.WorldObject).fuelCost);*/
                             return null;
                         }
 
@@ -489,14 +448,10 @@ public class CompLaunchableSRTS : ThingComp
                         }
 
                         return null;
-                        /*if (this.parent.TryGetComp<CompRefuelable>().FuelPercentOfMax >= ((SpaceSite)this.parent.Map.Parent).fuelCost / 100f)
-                            return null;
-                        return "MessageShuttleNeedsMoreFuel".Translate(((SpaceSite)this.parent.Map.Parent).fuelCost);*/
                     });
             }
         }
 
-        /* -------------------------- */
         Find.WorldTargeter.BeginTargeting(ChoseWorldTarget, true, TargeterMouseAttachment, true,
             () => GenDraw.DrawWorldRadiusRing(tile, MaxLaunchDistance), target =>
             {
@@ -639,8 +594,8 @@ public class CompLaunchableSRTS : ThingComp
 
             if (SRTSMod.GetStatFor<bool>(parent.def.defName, StatName.shuttleBayLanding))
             {
-                var shuttleBayPos = (IntVec3)AccessTools.Method(SRTSHelper.SOS2LaunchableType, "FirstShuttleBayOpen")
-                    .Invoke(null, [(target.WorldObject as MapParent)?.Map]);
+                var shuttleBayPos = (IntVec3)(AccessTools.Method(SRTSHelper.SOS2LaunchableType, "FirstShuttleBayOpen")
+                    .Invoke(null, [(target.WorldObject as MapParent)?.Map]) ?? IntVec3.Zero);
                 if (shuttleBayPos == IntVec3.Zero)
                 {
                     Messages.Message("NeedOpenShuttleBay".Translate(), MessageTypeDefOf.RejectInput);
@@ -696,7 +651,6 @@ public class CompLaunchableSRTS : ThingComp
             }
         }
 
-        //
         TryLaunch(destinationTile, arrivalAction, cafr);
     }
 
@@ -869,7 +823,7 @@ public class CompLaunchableSRTS : ThingComp
             MessageTypeDefOf.NegativeEvent);
     }
 
-    public static int MaxLaunchDistanceAtFuelLevel(float fuelLevel, float costPerTile)
+    private static int MaxLaunchDistanceAtFuelLevel(float fuelLevel, float costPerTile)
     {
         return Mathf.FloorToInt(fuelLevel / costPerTile);
     }

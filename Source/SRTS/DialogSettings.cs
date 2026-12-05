@@ -7,15 +7,15 @@ namespace SRTS;
 [StaticConstructorOnStartup]
 public static class DialogSettings
 {
-    public static Color textColor = Color.white;
+    private static readonly Color textColor = Color.white;
     public static Color highlightColor = new(0f, 0f, 0f, 0.25f);
 
-    public static readonly Texture2D ButtonBGAtlas = ContentFinder<Texture2D>.Get("UI/Widgets/ButtonBG");
+    private static readonly Texture2D ButtonBGAtlas = ContentFinder<Texture2D>.Get("UI/Widgets/ButtonBG");
 
-    public static readonly Texture2D ButtonBGAtlasMouseover =
+    private static readonly Texture2D ButtonBGAtlasMouseover =
         ContentFinder<Texture2D>.Get("UI/Widgets/ButtonBGMouseover");
 
-    public static readonly Texture2D ButtonBGAtlasClick = ContentFinder<Texture2D>.Get("UI/Widgets/ButtonBGClick");
+    private static readonly Texture2D ButtonBGAtlasClick = ContentFinder<Texture2D>.Get("UI/Widgets/ButtonBGClick");
 
     public static readonly Texture2D LightHighlight =
         SolidColorMaterials.NewSolidColorTexture(new Color(1f, 1f, 1f, 0.04f));
@@ -89,12 +89,9 @@ public static class DialogSettings
             lister.Gap();
             var rect = lister.GetRect(24f);
             var format = string.Format("{0}" + endSymbol, Math.Round(value * multiplier, decimalPlaces));
-            if (!endValueDisplay.NullOrEmpty() && endValue > 0)
+            if (!endValueDisplay.NullOrEmpty() && endValue > 0 && value >= endValue)
             {
-                if (value >= endValue)
-                {
-                    format = endValueDisplay;
-                }
+                format = endValueDisplay;
             }
 
             value = Widgets.HorizontalSlider(rect, value, min, max, false, null, label, format);
@@ -110,12 +107,9 @@ public static class DialogSettings
             lister.Gap();
             var rect = lister.GetRect(24f);
             var format = string.Format("{0}" + endSymbol, value);
-            if (!endValueDisplay.NullOrEmpty() && endValue > 0)
+            if (!endValueDisplay.NullOrEmpty() && endValue > 0 && value == endValue)
             {
-                if (value == endValue)
-                {
-                    format = endValueDisplay;
-                }
+                format = endValueDisplay;
             }
 
             value = (int)Widgets.HorizontalSlider(rect, value, min, max, false, null, label, format);

@@ -39,7 +39,7 @@ public class BomberSkyfaller : Thing, IThingHolder
 
     private int ticksToExit;
 
-    public BomberSkyfaller()
+    protected BomberSkyfaller()
     {
         innerContainer = new ThingOwner<Thing>(this);
         bombCells = [];
@@ -76,7 +76,7 @@ public class BomberSkyfaller : Thing, IThingHolder
         }
     }
 
-    public IntVec3 DrawPosCell => new((int)DrawPos.x, (int)DrawPos.y, (int)DrawPos.z);
+    private IntVec3 DrawPosCell => new((int)DrawPos.x, (int)DrawPos.y, (int)DrawPos.z);
 
     private Material ShadowMaterial
     {
@@ -151,8 +151,8 @@ public class BomberSkyfaller : Thing, IThingHolder
         try
         {
             ticksToExit--;
-            if (bombCells.Any() && Math.Abs(DrawPosCell.x - bombCells.First().x) < 3 &&
-                Math.Abs(DrawPosCell.z - bombCells.First().z) < 3)
+            if (bombCells.Any() && Math.Abs(DrawPosCell.x - bombCells[0].x) < 3 &&
+                Math.Abs(DrawPosCell.z - bombCells[0].z) < 3)
             {
                 DropBomb();
             }
@@ -181,7 +181,7 @@ public class BomberSkyfaller : Thing, IThingHolder
                 continue;
             }
 
-            var srts = (ActiveTransporter)innerContainer.First();
+            var srts = (ActiveTransporter)innerContainer[0];
 
             var thing = srts?.Contents.innerContainer.FirstOrDefault(y =>
                 SRTSMod.mod.settings.allowedBombs.Contains(y.def.defName));
@@ -190,7 +190,7 @@ public class BomberSkyfaller : Thing, IThingHolder
                 return;
             }
 
-            var thing2 = srts.Contents.innerContainer.Take(thing, 1);
+            var thing2 = srts?.Contents.innerContainer.Take(thing, 1);
 
             var bombPos = bombCells[0];
             if (bombType == BombingType.carpet)
@@ -199,29 +199,26 @@ public class BomberSkyfaller : Thing, IThingHolder
             }
 
             var timerTickExplode = 20 + Rand.Range(0, 5); //Change later to allow release timer
-            if (SRTSHelper.CEModLoaded)
+            if (!SRTSHelper.CEModLoaded)
             {
-                goto Block_CEPatched;
+                var bombThing = new FallingBomb(thing2, thing2.TryGetComp<CompExplosive>(), Map, def.skyfaller.shadow)
+                {
+                    HitPoints = int.MaxValue,
+                    ticksRemaining = timerTickExplode
+                };
+
+                var c = (from x in GenRadial.RadialCellsAround(bombPos, GetCurrentTargetingRadius(), true)
+                    where x.InBounds(Map)
+                    select x).RandomElementByWeight(x =>
+                    1f - Mathf.Min(x.DistanceTo(Position) / GetCurrentTargetingRadius(), 1f) + 0.05f);
+                bombThing.angle = angle + (SPTrig.LeftRightOfLine(DrawPosCell, Position, c) * -10);
+                bombThing.speed = (float)SPExtra.Distance(DrawPosCell, c) / bombThing.ticksRemaining;
+                var t = GenSpawn.Spawn(bombThing, c, Map);
+                GenExplosion.NotifyNearbyPawnsOfDangerousExplosive(t,
+                    thing2.TryGetComp<CompExplosive>().Props.explosiveDamageType);
+                continue;
             }
 
-            var bombThing = new FallingBomb(thing2, thing2.TryGetComp<CompExplosive>(), Map, def.skyfaller.shadow)
-            {
-                HitPoints = int.MaxValue,
-                ticksRemaining = timerTickExplode
-            };
-
-            var c = (from x in GenRadial.RadialCellsAround(bombPos, GetCurrentTargetingRadius(), true)
-                where x.InBounds(Map)
-                select x).RandomElementByWeight(x =>
-                1f - Mathf.Min(x.DistanceTo(Position) / GetCurrentTargetingRadius(), 1f) + 0.05f);
-            bombThing.angle = angle + (SPTrig.LeftRightOfLine(DrawPosCell, Position, c) * -10);
-            bombThing.speed = (float)SPExtra.Distance(DrawPosCell, c) / bombThing.ticksRemaining;
-            var t = GenSpawn.Spawn(bombThing, c, Map);
-            GenExplosion.NotifyNearbyPawnsOfDangerousExplosive(t,
-                thing2.TryGetComp<CompExplosive>().Props.explosiveDamageType);
-            continue;
-
-            Block_CEPatched: ;
             var CEComp = (thing2 as ThingWithComps)?.AllComps.Find(x => x.GetType().Name == "CompExplosiveCE");
             var CEbombThing = new FallingBombCE(thing2, CEComp?.props, CEComp, Map, def.skyfaller.shadow)
             {
@@ -235,7 +232,6 @@ public class BomberSkyfaller : Thing, IThingHolder
             CEbombThing.angle = angle + (SPTrig.LeftRightOfLine(DrawPosCell, Position, c2) * -10);
             CEbombThing.speed = (float)SPExtra.Distance(DrawPosCell, c2) / CEbombThing.ticksRemaining;
             _ = GenSpawn.Spawn(CEbombThing, c2, Map);
-            //GenExplosion.NotifyNearbyPawnsOfDangerousExplosive(CEt, DamageDefOf., null); /*Is GenExplosion CE compatible?*/
         }
 
         if (bombType == BombingType.precise && bombCells.Any())
@@ -250,7 +246,7 @@ public class BomberSkyfaller : Thing, IThingHolder
             (ActiveTransporter)ThingMaker.MakeThing(ThingDef.Named($"{def.defName.Split('_')[0]}_Active"));
         activeTransporter.Contents = new ActiveTransporterInfo();
         activeTransporter.Contents.innerContainer.TryAddRangeOrTransfer(
-            ((ActiveTransporter)innerContainer.First()).Contents.innerContainer, true, true);
+            ((ActiveTransporter)innerContainer[0]).Contents.innerContainer, true, true);
 
         var travelingTransportPods =
             (TravelingSRTS)WorldObjectMaker.MakeWorldObject(StaticDefOf.TravelingSRTS_Carryall);

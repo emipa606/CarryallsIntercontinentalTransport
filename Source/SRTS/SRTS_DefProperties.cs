@@ -64,9 +64,8 @@ public class SRTS_DefProperties : IExposable
         spaceFaring = referencedDef.GetCompProperties<CompProperties_LaunchableSRTS>().spaceFaring;
         shuttleBayLanding = referencedDef.GetCompProperties<CompProperties_LaunchableSRTS>().shuttleBayLanding;
 
-        requiredResearch = [];
+        requiredResearch = [.. referencedDef.researchPrerequisites];
 
-        requiredResearch.AddRange(referencedDef.researchPrerequisites);
         researchPoints = RequiredResearch?[0].baseCost ?? 1;
         customResearchRequirements = [];
         customResearchDefNames = [];
@@ -116,17 +115,15 @@ public class SRTS_DefProperties : IExposable
     {
         get
         {
-            if (requiredResearch is null)
-            {
-                requiredResearch = [];
-                requiredResearch.AddRange(referencedDef.researchPrerequisites);
-            }
+            requiredResearch ??= [.. referencedDef.researchPrerequisites];
 
             customResearchRequirements ??= [];
 
-            List<ResearchProjectDef> projects = [];
-            projects.AddRange(requiredResearch);
-            projects.AddRange(customResearchRequirements);
+            List<ResearchProjectDef> projects =
+            [
+                .. requiredResearch,
+                .. customResearchRequirements
+            ];
             return projects;
         }
     }
@@ -140,8 +137,10 @@ public class SRTS_DefProperties : IExposable
                 return requiredResearch;
             }
 
-            requiredResearch = [];
-            requiredResearch.AddRange(referencedDef.researchPrerequisites);
+            requiredResearch =
+            [
+                .. referencedDef.researchPrerequisites
+            ];
 
             return requiredResearch;
         }
@@ -182,13 +181,10 @@ public class SRTS_DefProperties : IExposable
         Scribe_Values.Look(ref minPassengers, "minPassengers");
         Scribe_Values.Look(ref maxPassengers, "maxPassengers");
         Scribe_Values.Look(ref flightSpeed, "flightSpeed");
-        //Scribe_Values.Look(ref this.researchPoints, "researchPoints");
         Scribe_Values.Look(ref fuelPerTile, "fuelPerTile");
 
         Scribe_Values.Look(ref spaceFaring, "spaceFaring");
         Scribe_Values.Look(ref shuttleBayLanding, "shuttleBayLanding");
-
-        //Scribe_Collections.Look<string>(ref customResearchDefNames, "customResearchDefNames", LookMode.Value, new object[0]); ;
 
         Scribe_Values.Look(ref bombingCapable, "bombingCapable");
         Scribe_Values.Look(ref numberBombs, "numberBombs");

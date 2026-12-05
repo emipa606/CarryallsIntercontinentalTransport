@@ -25,25 +25,20 @@ public static class SRTSStatic
         CompLaunchableSRTS comp,
         Caravan car)
     {
-        if (wobj is Caravan)
+        switch (wobj)
         {
-            return [];
+            case Caravan:
+                return [];
+            case Site site:
+                return GetSite(site, ih, comp, car);
+            case Settlement settlement:
+                return GetSettle(settlement, ih, comp, car);
+            default:
+                return wobj is MapParent parent ? GetMapParent(parent, ih, comp, car) : [];
         }
-
-        if (wobj is Site site)
-        {
-            return GetSite(site, ih, comp, car);
-        }
-
-        if (wobj is Settlement settlement)
-        {
-            return GetSettle(settlement, ih, comp, car);
-        }
-
-        return wobj is MapParent parent ? GetMapParent(parent, ih, comp, car) : [];
     }
 
-    public static IEnumerable<FloatMenuOption> GetMapParent(
+    private static IEnumerable<FloatMenuOption> GetMapParent(
         MapParent mapparent,
         IEnumerable<IThingHolder> pods,
         CompLaunchableSRTS representative,
@@ -71,7 +66,7 @@ public static class SRTSStatic
         }
     }
 
-    public static IEnumerable<FloatMenuOption> GetSite(
+    private static IEnumerable<FloatMenuOption> GetSite(
         Site site,
         IEnumerable<IThingHolder> pods,
         CompLaunchableSRTS representative,
@@ -88,7 +83,7 @@ public static class SRTSStatic
         }
     }
 
-    public static IEnumerable<FloatMenuOption> GetVisitSite(
+    private static IEnumerable<FloatMenuOption> GetVisitSite(
         CompLaunchableSRTS representative,
         IEnumerable<IThingHolder> pods,
         Site site,
@@ -113,7 +108,7 @@ public static class SRTSStatic
         }
     }
 
-    public static IEnumerable<FloatMenuOption> GetSettle(
+    private static IEnumerable<FloatMenuOption> GetSettle(
         Settlement bs,
         IEnumerable<IThingHolder> pods,
         CompLaunchableSRTS representative,
@@ -130,13 +125,6 @@ public static class SRTSStatic
             yield return visitFloatMenuOption;
         }
 
-        /*Uncomment to allow gifting of Ship and contents to faction -SmashPhil*/
-        /*foreach (FloatMenuOption giftFloatMenuOption in SRTSArrivalActionUtility.GetGIFTFloatMenuOptions(representative, pods, bs, car))
-        {
-          FloatMenuOption f2 = giftFloatMenuOption;
-          yield return f2;
-          f2 = (FloatMenuOption) null;
-        }*/
         foreach (var atkFloatMenuOption in SRTSArrivalActionUtility.GetATKFloatMenuOptions(representative, pods, bs,
                      car))
         {

@@ -67,26 +67,31 @@ public class SRTSMod : Mod
         }
 
         listing_Standard.Begin(groupSRTS);
-        if (currentPage == SRTS.SettingsCategory.Settings)
+        switch (currentPage)
         {
-            listing_Standard.ButtonText(string.Empty);
-        }
-        else if (currentPage == SRTS.SettingsCategory.Stats || currentPage == SRTS.SettingsCategory.Research)
-        {
-            if (listing_Standard.ButtonText(currentKey))
+            case SRTS.SettingsCategory.Settings:
+                listing_Standard.ButtonText(string.Empty);
+                break;
+            case SRTS.SettingsCategory.Stats:
+            case SRTS.SettingsCategory.Research:
             {
-                List<FloatMenuOption> options = [];
-                foreach (var s in settings.defProperties.Keys)
+                if (listing_Standard.ButtonText(currentKey))
                 {
-                    options.Add(new FloatMenuOption(s, () => currentKey = s));
+                    List<FloatMenuOption> options = [];
+                    foreach (var s in settings.defProperties.Keys)
+                    {
+                        options.Add(new FloatMenuOption(s, () => currentKey = s));
+                    }
+
+                    if (!options.Any())
+                    {
+                        options.Add(new FloatMenuOption("NoneBrackets".Translate(), null));
+                    }
+
+                    Find.WindowStack.Add(new FloatMenu(options));
                 }
 
-                if (!options.Any())
-                {
-                    options.Add(new FloatMenuOption("NoneBrackets".Translate(), null));
-                }
-
-                Find.WindowStack.Add(new FloatMenu(options));
+                break;
             }
         }
 
@@ -121,23 +126,27 @@ public class SRTSMod : Mod
         listing_Standard.Begin(propsReset);
         if (listing_Standard.ButtonText("ResetDefault".Translate(), "ResetDefaultTooltip".Translate()))
         {
-            if (currentPage == SRTS.SettingsCategory.Settings)
+            switch (currentPage)
             {
-                ResetMainSettings();
-            }
-            else if (currentPage == SRTS.SettingsCategory.Stats || currentPage == SRTS.SettingsCategory.Research)
-            {
-                var op1 = new FloatMenuOption("ResetThisSRTS".Translate(), () => props.ResetToDefaultValues());
-                var op2 = new FloatMenuOption("ResetAll".Translate(), delegate
+                case SRTS.SettingsCategory.Settings:
+                    ResetMainSettings();
+                    break;
+                case SRTS.SettingsCategory.Stats:
+                case SRTS.SettingsCategory.Research:
                 {
-                    for (var i = 0; i < settings.defProperties.Count; i++)
+                    var op1 = new FloatMenuOption("ResetThisSRTS".Translate(), () => props.ResetToDefaultValues());
+                    var op2 = new FloatMenuOption("ResetAll".Translate(), delegate
                     {
-                        var p = settings.defProperties.ElementAt(i).Value;
-                        ReferenceDefCheck(ref p);
-                        p.ResetToDefaultValues();
-                    }
-                });
-                Find.WindowStack.Add(new FloatMenu([op1, op2]));
+                        for (var i = 0; i < settings.defProperties.Count; i++)
+                        {
+                            var p = settings.defProperties.ElementAt(i).Value;
+                            ReferenceDefCheck(ref p);
+                            p.ResetToDefaultValues();
+                        }
+                    });
+                    Find.WindowStack.Add(new FloatMenu([op1, op2]));
+                    break;
+                }
             }
         }
 
@@ -145,168 +154,179 @@ public class SRTSMod : Mod
 
         var group2 = new Rect(inRect.x, settingsCategory.y + 36f, inRect.width / 3, inRect.height);
 
-        if (currentPage == SRTS.SettingsCategory.Stats)
+        switch (currentPage)
         {
-            listing_Standard.Begin(group2);
-
-            listing_Standard.Settings_Header("SRTSSettings".Translate(), DialogSettings.highlightColor);
-
-            listing_Standard.Settings_SliderLabeled("FlightSpeed".Translate(), string.Empty, ref props.flightSpeed,
-                0.15f, 50, 2, 2, 9999f, "Instant".Translate());
-
-            listing_Standard.Settings_SliderLabeled("FuelEfficiency".Translate(), "FuelEfficiencySymbol".Translate(),
-                ref props.fuelPerTile, 1, 6f);
-
-            if (settings.passengerLimits)
+            case SRTS.SettingsCategory.Stats:
             {
-                var min = props.minPassengers;
-                var max = props.maxPassengers;
-                listing_Standard.Settings_SliderLabeled("MinPassengers".Translate(), string.Empty,
-                    ref props.minPassengers, 1, 100);
-                listing_Standard.Settings_SliderLabeled("MaxPassengers".Translate(), string.Empty,
-                    ref props.maxPassengers, 1, 100, 999, "\u221E");
-                if (props.minPassengers > props.maxPassengers && min != props.minPassengers)
+                listing_Standard.Begin(group2);
+
+                listing_Standard.Settings_Header("SRTSSettings".Translate(), DialogSettings.highlightColor);
+
+                listing_Standard.Settings_SliderLabeled("FlightSpeed".Translate(), string.Empty, ref props.flightSpeed,
+                    0.15f, 50, 2, 2, 9999f, "Instant".Translate());
+
+                listing_Standard.Settings_SliderLabeled("FuelEfficiency".Translate(),
+                    "FuelEfficiencySymbol".Translate(),
+                    ref props.fuelPerTile, 1, 6f);
+
+                if (settings.passengerLimits)
                 {
-                    props.maxPassengers = props.minPassengers;
+                    var min = props.minPassengers;
+                    var max = props.maxPassengers;
+                    listing_Standard.Settings_SliderLabeled("MinPassengers".Translate(), string.Empty,
+                        ref props.minPassengers, 1, 100);
+                    listing_Standard.Settings_SliderLabeled("MaxPassengers".Translate(), string.Empty,
+                        ref props.maxPassengers, 1, 100, 999, "\u221E");
+                    if (props.minPassengers > props.maxPassengers && min != props.minPassengers)
+                    {
+                        props.maxPassengers = props.minPassengers;
+                    }
+
+                    if (props.maxPassengers < props.minPassengers && max != props.maxPassengers)
+                    {
+                        props.minPassengers = props.maxPassengers;
+                    }
+                }
+                else
+                {
+                    listing_Standard.Gap(54f);
                 }
 
-                if (props.maxPassengers < props.minPassengers && max != props.maxPassengers)
+                var mass = (int)props.massCapacity;
+                listing_Standard.Settings_IntegerBox("CargoCapacity".Translate(), ref mass, 100f, 50f, 0);
+                props.massCapacity = mass;
+
+                listing_Standard.Gap();
+
+                if (props.BombCapable)
                 {
-                    props.minPassengers = props.maxPassengers;
+                    listing_Standard.Gap(24f);
+                    listing_Standard.Settings_Header("BombSettings".Translate(), DialogSettings.highlightColor);
+
+                    listing_Standard.Settings_SliderLabeled("BombSpeed".Translate(), string.Empty,
+                        ref props.bombingSpeed,
+                        0.5f, 2.5f, 10f, 1);
+                    listing_Standard.Settings_SliderLabeled("RadiusDrop".Translate(), "CellsEndValue".Translate(),
+                        ref props.radiusDrop, 1, 10);
+                    listing_Standard.Settings_SliderLabeled("DistanceBetweenDrops".Translate(),
+                        "CellsEndValue".Translate(),
+                        ref props.distanceBetweenDrops, 0.2f, 11, 1, 1, 999, "SingleDrop".Translate());
+
+                    listing_Standard.Settings_Header("BombCountSRTS".Translate(), DialogSettings.highlightColor,
+                        GameFont.Tiny);
+                    listing_Standard.Settings_SliderLabeled("PreciseBombing".Translate(), string.Empty,
+                        ref props.precisionBombingNumBombs, 1, 10);
+                    listing_Standard.Settings_SliderLabeled("CarpetBombing".Translate(), string.Empty,
+                        ref props.numberBombs, 1, 40);
                 }
-            }
-            else
-            {
-                listing_Standard.Gap(54f);
-            }
-
-            var mass = (int)props.massCapacity;
-            listing_Standard.Settings_IntegerBox("CargoCapacity".Translate(), ref mass, 100f, 50f, 0);
-            props.massCapacity = mass;
-
-            listing_Standard.Gap();
-
-            if (props.BombCapable)
-            {
-                listing_Standard.Gap(24f);
-                listing_Standard.Settings_Header("BombSettings".Translate(), DialogSettings.highlightColor);
-
-                listing_Standard.Settings_SliderLabeled("BombSpeed".Translate(), string.Empty, ref props.bombingSpeed,
-                    0.5f, 2.5f, 10f, 1);
-                listing_Standard.Settings_SliderLabeled("RadiusDrop".Translate(), "CellsEndValue".Translate(),
-                    ref props.radiusDrop, 1, 10);
-                listing_Standard.Settings_SliderLabeled("DistanceBetweenDrops".Translate(), "CellsEndValue".Translate(),
-                    ref props.distanceBetweenDrops, 0.2f, 11, 1, 1, 999, "SingleDrop".Translate());
-
-                listing_Standard.Settings_Header("BombCountSRTS".Translate(), DialogSettings.highlightColor,
-                    GameFont.Tiny);
-                listing_Standard.Settings_SliderLabeled("PreciseBombing".Translate(), string.Empty,
-                    ref props.precisionBombingNumBombs, 1, 10);
-                listing_Standard.Settings_SliderLabeled("CarpetBombing".Translate(), string.Empty,
-                    ref props.numberBombs, 1, 40);
-            }
-
-            listing_Standard.End();
-
-            if (SRTSHelper.SOS2ModLoaded)
-            {
-                var sos2Rect = new Rect(inRect.width - (inRect.width / 4), inRect.height - (inRect.height / 8),
-                    inRect.width / 4, inRect.height / 4);
-
-                listing_Standard.Begin(sos2Rect);
-
-                listing_Standard.Settings_Header("SOS2Compatibility".Translate(), DialogSettings.highlightColor,
-                    GameFont.Small);
-                listing_Standard.CheckboxLabeled("SpaceFaring".Translate(), ref props.spaceFaring);
-                listing_Standard.CheckboxLabeled("ShuttleBayLanding".Translate(), ref props.shuttleBayLanding);
 
                 listing_Standard.End();
-            }
-        }
-        else if (currentPage == SRTS.SettingsCategory.Research)
-        {
-            listing_Standard.Begin(group2);
 
-            listing_Standard.Settings_Header("ResearchDef".Translate(props.RequiredResearch[0].LabelCap),
-                DialogSettings.highlightColor);
-
-            var rPoints = (int)props.researchPoints;
-            //listing_Standard.Settings_IntegerBox("SRTSResearch".Translate(), ref rPoints, 100f, 50f, 0, int.MaxValue);
-            props.researchPoints = rPoints;
-
-            listing_Standard.Gap(24f);
-
-            listing_Standard.Settings_Header("SRTSResearchRequirements".Translate(), DialogSettings.highlightColor,
-                GameFont.Small);
-
-            foreach (var proj in props.requiredResearch)
-            {
-                listing_Standard.Settings_Header(proj.LabelCap, Color.clear, GameFont.Small);
-            }
-
-            for (var i = props.CustomResearch.Count - 1; i >= 0; i--)
-            {
-                var proj = props.customResearchRequirements[i];
-                if (listing_Standard.Settings_ButtonLabeled(proj.LabelCap, "RemoveResearch".Translate(), Color.cyan,
-                        60f, false))
+                if (SRTSHelper.SOS2ModLoaded)
                 {
-                    props.RemoveCustomResearch(proj);
+                    var sos2Rect = new Rect(inRect.width - (inRect.width / 4), inRect.height - (inRect.height / 8),
+                        inRect.width / 4, inRect.height / 4);
+
+                    listing_Standard.Begin(sos2Rect);
+
+                    listing_Standard.Settings_Header("SOS2Compatibility".Translate(), DialogSettings.highlightColor,
+                        GameFont.Small);
+                    listing_Standard.CheckboxLabeled("SpaceFaring".Translate(), ref props.spaceFaring);
+                    listing_Standard.CheckboxLabeled("ShuttleBayLanding".Translate(), ref props.shuttleBayLanding);
+
+                    listing_Standard.End();
                 }
 
-                listing_Standard.Gap(8f);
+                break;
             }
-
-            if (listing_Standard.Settings_Button("AddItemSRTS".Translate(),
-                    new Rect(group2.width - 60f, group2.y + 24f, 60f, 20f), Color.white))
+            case SRTS.SettingsCategory.Research:
             {
-                Find.WindowStack.Add(new Dialog_ResearchChange());
+                listing_Standard.Begin(group2);
+
+                listing_Standard.Settings_Header("ResearchDef".Translate(props.RequiredResearch[0].LabelCap),
+                    DialogSettings.highlightColor);
+
+                var rPoints = (int)props.researchPoints;
+                props.researchPoints = rPoints;
+
+                listing_Standard.Gap(24f);
+
+                listing_Standard.Settings_Header("SRTSResearchRequirements".Translate(), DialogSettings.highlightColor,
+                    GameFont.Small);
+
+                foreach (var proj in props.requiredResearch)
+                {
+                    listing_Standard.Settings_Header(proj.LabelCap, Color.clear, GameFont.Small);
+                }
+
+                for (var i = props.CustomResearch.Count - 1; i >= 0; i--)
+                {
+                    var proj = props.customResearchRequirements[i];
+                    if (listing_Standard.Settings_ButtonLabeled(proj.LabelCap, "RemoveResearch".Translate(), Color.cyan,
+                            60f, false))
+                    {
+                        props.RemoveCustomResearch(proj);
+                    }
+
+                    listing_Standard.Gap(8f);
+                }
+
+                if (listing_Standard.Settings_Button("AddItemSRTS".Translate(),
+                        new Rect(group2.width - 60f, group2.y + 24f, 60f, 20f), Color.white))
+                {
+                    Find.WindowStack.Add(new Dialog_ResearchChange());
+                }
+
+                listing_Standard.Gap(24f);
+
+                listing_Standard.End();
+                break;
             }
-
-            listing_Standard.Gap(24f);
-
-            listing_Standard.End();
-        }
-        else if (currentPage == SRTS.SettingsCategory.Settings)
-        {
-            listing_Standard.Begin(group2);
-
-            listing_Standard.CheckboxLabeled("PassengerLimit".Translate(), ref settings.passengerLimits,
-                "PassengerLimitTooltip".Translate());
-            listing_Standard.CheckboxLabeled("DisplayHomeItems".Translate(), ref settings.displayHomeItems,
-                "DisplayHomeItemsTooltip".Translate());
-            listing_Standard.CheckboxLabeled("DynamicWorldObjectSRTS".Translate(), ref settings.dynamicWorldDrawingSRTS,
-                "DynamicWorldObjectSRTSTooltip".Translate());
-
-            listing_Standard.Gap();
-
-            listing_Standard.Settings_SliderLabeled("CA_ConfirmAtDistance".Translate(), string.Empty,
-                ref settings.confirmDistance, 1, 100);
-
-            listing_Standard.End();
-
-
-            var transportGroupRect =
-                new Rect(inRect.width - (inRect.width / 3), group2.y, inRect.width / 3, group2.height);
-
-            listing_Standard.Begin(transportGroupRect);
-
-            listing_Standard.Settings_Header("SRTSBoardingOptions".Translate(), DialogSettings.highlightColor,
-                GameFont.Small);
-
-            listing_Standard.CheckboxLabeled("AllowDownedSRTS".Translate(), ref settings.allowEvenIfDowned);
-            listing_Standard.CheckboxLabeled("AllowUnsecurePrisonerSRTS".Translate(),
-                ref settings.allowEvenIfPrisonerUnsecured);
-            listing_Standard.CheckboxLabeled("AllowCapturablePawnSRTS".Translate(), ref settings.allowCapturablePawns);
-
-            if (currentVersion != null)
+            case SRTS.SettingsCategory.Settings:
             {
+                listing_Standard.Begin(group2);
+
+                listing_Standard.CheckboxLabeled("PassengerLimit".Translate(), ref settings.passengerLimits,
+                    "PassengerLimitTooltip".Translate());
+                listing_Standard.CheckboxLabeled("DisplayHomeItems".Translate(), ref settings.displayHomeItems,
+                    "DisplayHomeItemsTooltip".Translate());
+                listing_Standard.CheckboxLabeled("DynamicWorldObjectSRTS".Translate(),
+                    ref settings.dynamicWorldDrawingSRTS,
+                    "DynamicWorldObjectSRTSTooltip".Translate());
+
                 listing_Standard.Gap();
-                GUI.contentColor = Color.gray;
-                listing_Standard.Label("carryalls.CurrentModVersion".Translate(currentVersion));
-                GUI.contentColor = Color.white;
-            }
 
-            listing_Standard.End();
+                listing_Standard.Settings_SliderLabeled("CA_ConfirmAtDistance".Translate(), string.Empty,
+                    ref settings.confirmDistance, 1, 100);
+
+                listing_Standard.End();
+
+
+                var transportGroupRect =
+                    new Rect(inRect.width - (inRect.width / 3), group2.y, inRect.width / 3, group2.height);
+
+                listing_Standard.Begin(transportGroupRect);
+
+                listing_Standard.Settings_Header("SRTSBoardingOptions".Translate(), DialogSettings.highlightColor,
+                    GameFont.Small);
+
+                listing_Standard.CheckboxLabeled("AllowDownedSRTS".Translate(), ref settings.allowEvenIfDowned);
+                listing_Standard.CheckboxLabeled("AllowUnsecurePrisonerSRTS".Translate(),
+                    ref settings.allowEvenIfPrisonerUnsecured);
+                listing_Standard.CheckboxLabeled("AllowCapturablePawnSRTS".Translate(),
+                    ref settings.allowCapturablePawns);
+
+                if (currentVersion != null)
+                {
+                    listing_Standard.Gap();
+                    GUI.contentColor = Color.gray;
+                    listing_Standard.Label("carryalls.CurrentModVersion".Translate(currentVersion));
+                    GUI.contentColor = Color.white;
+                }
+
+                listing_Standard.End();
+                break;
+            }
         }
 
         if (currentPage == SRTS.SettingsCategory.Stats || currentPage == SRTS.SettingsCategory.Research)
@@ -363,14 +383,12 @@ public class SRTSMod : Mod
         settings.allowCapturablePawns = true;
         settings.confirmDistance = 30;
         settings.disallowedBombs.Clear();
-        //this.settings.allowedBombs.Clear();
         SRTSHelper.PopulateAllowedBombs();
     }
 
     internal void ResetBombList()
     {
         settings.disallowedBombs.Clear();
-        //this.settings.allowedBombs.Clear();
         SRTSHelper.PopulateAllowedBombs();
     }
 
@@ -468,6 +486,4 @@ public class SRTSMod : Mod
 
         return default;
     }
-
-    //private bool checkValidityBombs = false;
 }

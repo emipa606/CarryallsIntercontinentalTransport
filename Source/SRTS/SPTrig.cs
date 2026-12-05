@@ -49,7 +49,7 @@ public static class SPTrig
     /// </summary>
     /// <param name="deg"></param>
     /// <returns></returns>
-    public static double DegreesToRadians(this float deg)
+    private static double DegreesToRadians(this float deg)
     {
         return Convert.ToDouble(deg).DegreesToRadians();
     }
@@ -58,7 +58,7 @@ public static class SPTrig
     ///     Convert Radians to degrees
     /// </summary>
     /// <returns></returns>
-    public static double RadiansToDegrees(this double radians)
+    private static double RadiansToDegrees(this double radians)
     {
         return radians * (180 / Math.PI);
     }
@@ -92,25 +92,23 @@ public static class SPTrig
         }
 
         Rot4 rayDir;
-        if (angle <= 45 || angle > 315)
+        switch (angle)
         {
-            rayDir = Rot4.East;
-        }
-        else if (angle is <= 135 and >= 45)
-        {
-            rayDir = Rot4.North;
-        }
-        else if (angle is <= 225 and >= 135)
-        {
-            rayDir = Rot4.West;
-        }
-        else if (angle is <= 315 and >= 225)
-        {
-            rayDir = Rot4.South;
-        }
-        else
-        {
-            return new IntVec3(b / 2, 0, 1);
+            case <= 45:
+            case > 315:
+                rayDir = Rot4.East;
+                break;
+            case <= 135 and >= 45:
+                rayDir = Rot4.North;
+                break;
+            case <= 225 and >= 135:
+                rayDir = Rot4.West;
+                break;
+            case <= 315 and >= 225:
+                rayDir = Rot4.South;
+                break;
+            default:
+                return new IntVec3(b / 2, 0, 1);
         }
 
         var v = Math.Tan(angle.DegreesToRadians());
@@ -254,20 +252,20 @@ public static class SPTrig
                 return c.z < end.z ? 90 : 270;
             }
 
-            //Q4
-            if (xDir == -1 && yDir == 1)
+            switch (xDir)
             {
-                angle = 180 - angle;
-            }
-            //Q3
-            else if (xDir == -1 && yDir == -1)
-            {
-                angle += 180;
-            }
-            //Q2
-            else if (xDir == 1 && yDir == -1)
-            {
-                angle = 90 - angle + 270;
+                //Q4
+                case -1 when yDir == 1:
+                    angle = 180 - angle;
+                    break;
+                //Q3
+                case -1 when yDir == -1:
+                    angle += 180;
+                    break;
+                //Q2
+                case 1 when yDir == -1:
+                    angle = 90 - angle + 270;
+                    break;
             }
 
             //Do nothing if Q1

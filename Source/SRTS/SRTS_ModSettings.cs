@@ -6,15 +6,14 @@ namespace SRTS;
 
 public class SRTS_ModSettings : ModSettings
 {
+    private bool CEPreviouslyInitialized;
     public bool allowCapturablePawns = true;
-    public List<string> allowedBombs = [];
 
     public bool allowEvenIfDowned = true;
     public bool allowEvenIfPrisonerUnsecured;
+    public List<string> allowedBombs = [];
 
     public float buildCostMultiplier = 1f;
-
-    private bool CEPreviouslyInitialized;
     public int confirmDistance = 30;
     public Dictionary<string, SRTS_DefProperties> defProperties = new();
     public bool disableAdvancedRecipes = false;

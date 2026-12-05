@@ -68,10 +68,10 @@ public class SRTSArrivalActionBombRun : TransportersArrivalAction
         return CanBombSpecificCell(pods, mapParent);
     }
 
-    public override void Arrived(List<ActiveTransporterInfo> pods, PlanetTile tile)
+    public override void Arrived(List<ActiveTransporterInfo> transporters, PlanetTile tile)
     {
-        var lookTarget = TransportersArrivalActionUtility.GetLookTarget(pods);
-        BombRunArrivalUtility.BombWithSRTS(pods, targetCellA, targetCellB, bombCells, bombType, mapParent.Map,
+        var lookTarget = TransportersArrivalActionUtility.GetLookTarget(transporters);
+        BombRunArrivalUtility.BombWithSRTS(transporters, targetCellA, targetCellB, bombCells, bombType, mapParent.Map,
             originalMap, originalLandingSpot);
         Messages.Message("BombRunStarted".Translate(), lookTarget, MessageTypeDefOf.CautionInput);
     }

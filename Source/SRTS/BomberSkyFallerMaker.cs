@@ -6,18 +6,18 @@ namespace SRTS;
 
 public static class BomberSkyfallerMaker
 {
-    public static BomberSkyfaller MakeSkyfaller(ThingDef skyfaller)
+    private static BomberSkyfaller MakeSkyfaller(ThingDef skyfaller)
     {
         return (BomberSkyfaller)ThingMaker.MakeThing(skyfaller);
     }
 
-    public static BomberSkyfaller MakeSkyfaller(ThingDef skyfaller, ThingDef innerThing)
+    private static BomberSkyfaller MakeSkyfaller(ThingDef skyfaller, ThingDef innerThing)
     {
         var innerThing2 = ThingMaker.MakeThing(innerThing);
         return MakeSkyfaller(skyfaller, innerThing2);
     }
 
-    public static BomberSkyfaller MakeSkyfaller(ThingDef skyfaller, Thing innerThing)
+    private static BomberSkyfaller MakeSkyfaller(ThingDef skyfaller, Thing innerThing)
     {
         var skyfaller2 = MakeSkyfaller(skyfaller);
         if (innerThing == null || skyfaller2.innerContainer.TryAdd(innerThing))
@@ -31,7 +31,7 @@ public static class BomberSkyfallerMaker
         return skyfaller2;
     }
 
-    public static BomberSkyfaller MakeSkyfaller(ThingDef skyfaller, IEnumerable<Thing> things)
+    private static BomberSkyfaller MakeSkyfaller(ThingDef skyfaller, IEnumerable<Thing> things)
     {
         var skyfaller2 = MakeSkyfaller(skyfaller);
         if (things != null)

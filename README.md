@@ -4,6 +4,8 @@
 
 Update of Nephlite, Telefonmasts mod https://steamcommunity.com/sharedfiles/filedetails/?id=2901034783
 
+- Will work with the [Transport Shuttle Standalone (Continued)](https://steamcommunity.com/sharedfiles/filedetails/?id=3640979439)
+
 ![Image](https://img.litet.net/logos/Notice.png)
 	
 ![Image](https://img.litet.net/logos/OriginalDescription.png)
@@ -49,7 +51,7 @@ An airship model used by the ancients who liked to paint everything red. It's ju
 
 # Conflicts Warning:
 
-- [SRTS Expanded](https://steamcommunity.com/workshop/filedetails/?id=2878587061), [Transport Shuttle](https://steamcommunity.com/sharedfiles/filedetails/?id=2879336912), [Transport Shuttle Standalone](https://steamcommunity.com/sharedfiles/filedetails/?id=2834132683)
+- [SRTS Expanded](https://steamcommunity.com/workshop/filedetails/?id=2878587061), [Transport Shuttle](https://steamcommunity.com/sharedfiles/filedetails/?id=2879336912), ~~[Transport Shuttle Standalone](https://steamcommunity.com/sharedfiles/filedetails/?id=2834132683)~~
 My mod uses the core code in SRTS but the sub parts and XML structure is mine. Art, balance, visual effect, and convenience features have been completely replaced, that's why it's incompatible.
 - [Combat Extended](https://steamcommunity.com/sharedfiles/filedetails/?id=2890901044)
 My mod uses vanilla weapon settings.
@@ -81,4 +83,6 @@ Thanks to **[Azazellz](https://steamcommunity.com/sharedfiles/filedetails/?id=28
 -  If you have the solution for a problem, please post it to the GitHub repository.
 -  Use [RimSort](https://github.com/RimSort/RimSort/releases/latest) to sort your mods
 
+ 
 
+[![Image](https://img.shields.io/github/v/release/emipa606/CarryallsIntercontinentalTransport?label=latest%20version&style=plastic&color=9f1111&labelColor=black)](https://steamcommunity.com/sharedfiles/filedetails/changelog/3642349335) | intercontinental, transportation.

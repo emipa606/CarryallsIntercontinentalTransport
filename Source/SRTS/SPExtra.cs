@@ -171,7 +171,7 @@ public static class SPExtra
         return Math.Sqrt(x.Pow(2) + y.Pow(2));
     }
 
-    public static int Pow(this int val, int exp)
+    private static int Pow(this int val, int exp)
     {
         return Enumerable.Repeat(val, exp).Aggregate(1, (x, y) => x * y);
     }
@@ -226,22 +226,10 @@ public static class SPExtra
         var angle = Find.WorldGrid.GetHeadingFromTo(map.Tile, (from r1 in rivers
             orderby -r1.river.degradeThreshold
             select r1).First().neighbor);
-        if (angle < 45)
+        return angle switch
         {
-            return Rot4.South;
-        }
-
-        if (angle < 135)
-        {
-            return Rot4.East;
-        }
-
-        if (angle < 225)
-        {
-            return Rot4.North;
-        }
-
-        return angle < 315 ? Rot4.West : Rot4.South;
+            < 45 => Rot4.South, < 135 => Rot4.East, < 225 => Rot4.North, _ => angle < 315 ? Rot4.West : Rot4.South
+        };
     }
 
     /// <summary>
@@ -264,7 +252,7 @@ public static class SPExtra
     /// <param name="fillTex"></param>
     /// <param name="flip"></param>
     /// <returns></returns>
-    public static Rect VerticalFillableBar(Rect rect, float fillPercent, Texture2D fillTex, bool flip = false)
+    private static Rect VerticalFillableBar(Rect rect, float fillPercent, Texture2D fillTex, bool flip = false)
     {
         var doBorder = rect is { height: > 15f, width: > 20f };
         return VerticalFillableBar(rect, fillPercent, fillTex, ClearBarTexture, doBorder, flip);
@@ -280,7 +268,7 @@ public static class SPExtra
     /// <param name="doBorder"></param>
     /// <param name="flip"></param>
     /// <returns></returns>
-    public static Rect VerticalFillableBar(Rect rect, float fillPercent, Texture2D fillTex, Texture2D bgTex,
+    private static Rect VerticalFillableBar(Rect rect, float fillPercent, Texture2D fillTex, Texture2D bgTex,
         bool doBorder = false, bool flip = false)
     {
         if (doBorder)
@@ -329,7 +317,7 @@ public static class SPExtra
         /// </summary>
         /// <param name="map"></param>
         /// <returns></returns>
-        public IEnumerable<IntVec3> AdjacentCellsCardinal(Map map)
+        private IEnumerable<IntVec3> AdjacentCellsCardinal(Map map)
         {
             var north = new IntVec3(c.x, c.y, c.z + 1);
             var east = new IntVec3(c.x + 1, c.y, c.z);
@@ -362,7 +350,7 @@ public static class SPExtra
         /// </summary>
         /// <param name="map"></param>
         /// <returns></returns>
-        public IEnumerable<IntVec3> AdjacentCellsDiagonal(Map map)
+        private IEnumerable<IntVec3> AdjacentCellsDiagonal(Map map)
         {
             var NE = new IntVec3(c.x + 1, c.y, c.z + 1);
             var SE = new IntVec3(c.x + 1, c.y, c.z - 1);
@@ -411,7 +399,7 @@ public static class SPExtra
             quadInt = q;
         }
 
-        public Quadrant(int q)
+        private Quadrant(int q)
         {
             quadInt = (byte)q.Clamp(1, 4);
         }
@@ -426,12 +414,12 @@ public static class SPExtra
             }
         }
 
-        public static Quadrant Q1 => new(1);
-        public static Quadrant Q2 => new(2);
-        public static Quadrant Q3 => new(3);
-        public static Quadrant Q4 => new(4);
+        private static Quadrant Q1 => new(1);
+        private static Quadrant Q2 => new(2);
+        private static Quadrant Q3 => new(3);
+        private static Quadrant Q4 => new(4);
 
-        public static Quadrant Invalid => new() { quadInt = 100 };
+        private static Quadrant Invalid => new() { quadInt = 100 };
 
         public static Quadrant QuadrantOfIntVec3(IntVec3 c, Map map)
         {

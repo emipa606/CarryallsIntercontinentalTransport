@@ -8,6 +8,7 @@
     <li>1.4</li>
     <li>1.5</li>
     <li>1.6</li>
+    <li>1.7</li>
   </supportedVersions>
   <modDependencies>
     <li>
@@ -25,6 +26,8 @@
   </incompatibleWith>
   <description>[img]https://img.litet.net/logos/Info.png[/img]
 Update of Nephlite, Telefonmasts mod https://steamcommunity.com/sharedfiles/filedetails/?id=2901034783
+
+- Will work with the [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3640979439]Transport Shuttle Standalone (Continued)[/url]
 
 [img]https://img.litet.net/logos/Notice.png[/img]
 
@@ -74,7 +77,7 @@ An airship model used by the ancients who liked to paint everything red. It's ju
 
 
 [h1]Conflicts Warning:[/h1]
-- [url=https://steamcommunity.com/workshop/filedetails/?id=2878587061]SRTS Expanded[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2879336912]Transport Shuttle[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2834132683]Transport Shuttle Standalone[/url]
+- [url=https://steamcommunity.com/workshop/filedetails/?id=2878587061]SRTS Expanded[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2879336912]Transport Shuttle[/url], [strike][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2834132683]Transport Shuttle Standalone[/url][/strike]
 My mod uses the core code in SRTS but the sub parts and XML structure is mine. Art, balance, visual effect, and convenience features have been completely replaced, that's why it's incompatible.
 - [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2890901044]Combat Extended[/url]
 My mod uses vanilla weapon settings.
@@ -103,6 +106,6 @@ Thanks to [b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2879336
 [*] Use [url=https://github.com/RimSort/RimSort/releases/latest]RimSort[/url] to sort your mods
 [/list] 
 
-[url=https://steamcommunity.com/sharedfiles/filedetails/changelog/3642349335][img]https://img.shields.io/github/v/release/emipa606/CarryallsIntercontinentalTransport?label=latest%20version&amp;style=plastic&amp;color=9f1111&amp;labelColor=black[/img][/url] | tags:  intercontinental,  transportation.</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.6.1</modVersion>
+[url=https://steamcommunity.com/sharedfiles/filedetails/changelog/3642349335][img]https://img.shields.io/github/v/release/emipa606/CarryallsIntercontinentalTransport?label=latest%20version&amp;style=plastic&amp;color=9f1111&amp;labelColor=black[/img][/url] | intercontinental, transportation.</description>
+  <modVersion IgnoreIfNoMatchingField="True">1.7.0</modVersion>
 </ModMetaData>

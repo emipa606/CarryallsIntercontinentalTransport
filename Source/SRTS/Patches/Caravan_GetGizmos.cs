@@ -6,9 +6,8 @@ using Verse;
 namespace SRTS.Patches;
 
 [HarmonyPatch(typeof(Caravan), nameof(Caravan.GetGizmos))]
-public static class Caravan_GetGizmos_Patch
+public static class Caravan_GetGizmos
 {
-    [HarmonyPostfix]
     public static void Postfix(ref IEnumerable<Gizmo> __result, Caravan __instance)
     {
         __result = StartUp.LaunchAndBombGizmosPassthrough(__result, __instance);

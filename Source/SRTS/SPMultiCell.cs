@@ -126,19 +126,11 @@ public static class SPMultiCell
         int sizeZ;
         switch (direction.AsInt)
         {
-            case 0:
+            case 2 or 0:
                 sizeX = pawn.def.size.x;
                 sizeZ = pawn.def.size.z;
                 break;
-            case 1:
-                sizeX = pawn.def.size.z;
-                sizeZ = pawn.def.size.x;
-                break;
-            case 2:
-                sizeX = pawn.def.size.x;
-                sizeZ = pawn.def.size.z;
-                break;
-            case 3:
+            case 3 or 1:
                 sizeX = pawn.def.size.z;
                 sizeZ = pawn.def.size.x;
                 break;

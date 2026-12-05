@@ -11,7 +11,6 @@ public class TravelingSRTS : TravellingTransporters
 
     private const float TransitionTakeoff = 0.015f;
 
-    //
     public Thing flyingThing;
     private float transitionSize = 0f;
 
@@ -56,7 +55,7 @@ public class TravelingSRTS : TravellingTransporters
         }
     }
 
-    public Vector3 Direction => (DrawPos - Find.WorldGrid.GetTileCenter(destinationTile)).normalized;
+    private Vector3 Direction => (DrawPos - Find.WorldGrid.GetTileCenter(destinationTile)).normalized;
 
     public override void ExposeData()
     {

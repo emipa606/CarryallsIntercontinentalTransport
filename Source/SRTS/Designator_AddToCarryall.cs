@@ -24,14 +24,14 @@ public class Designator_AddToCarryall : Designator
 
     public override DrawStyleCategoryDef DrawStyleCategory => DrawStyleCategoryDefOf.Orders;
 
-    public override AcceptanceReport CanDesignateCell(IntVec3 c)
+    public override AcceptanceReport CanDesignateCell(IntVec3 loc)
     {
-        if (!c.InBounds(Map) || c.Fogged(Map))
+        if (!loc.InBounds(Map) || loc.Fogged(Map))
         {
             return false;
         }
 
-        return c.GetThingList(Map).Any(t => CanDesignateThing(t).Accepted);
+        return loc.GetThingList(Map).Any(t => CanDesignateThing(t).Accepted);
     }
 
     public override AcceptanceReport CanDesignateThing(Thing t)
@@ -103,9 +103,7 @@ public class Designator_AddToCarryall : Designator
             extraMass = CollectionsMassCalculator.MassUsage(launchable?.Transporter?.innerContainer?.ToList(),
                 IgnorePawnsInventoryMode.IgnoreIfAssignedToUnload, true);
         }
-        //launchable?.Transporter?.innerContainer?.Sum(t => t.def.BaseMass);
 
-        //Log.Message($"CurMass: {currentMass} + {extraMass} + {t.def.BaseMass} = ({currentMass + extraMass + t.def.BaseMass}/{launchable?.Transporter?.MassCapacity})");
         if (currentMass + extraMass + t.def.BaseMass > launchable?.Transporter?.MassCapacity)
         {
             Messages.Message("TooBigTransportersMassUsage".Translate(), MessageTypeDefOf.RejectInput, false);

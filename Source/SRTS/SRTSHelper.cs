@@ -12,11 +12,11 @@ public static class SRTSHelper
 {
     public static Dictionary<ThingDef, ResearchProjectDef> srtsDefProjects = new();
 
-    public static bool CEModLoaded = false;
-    public static BombingTargeter targeter = new();
+    public static readonly bool CEModLoaded = false;
+    public static readonly BombingTargeter Targeter = new();
 
 
-    public static bool SOS2ModLoaded = false;
+    public static readonly bool SOS2ModLoaded = false;
 
     public static bool SRTSInCaravan => TradeSession.playerNegotiator.GetCaravan().AllThings
         .Any(x => x.TryGetComp<CompLaunchableSRTS>() != null);
@@ -104,12 +104,9 @@ public static class SRTSHelper
 
             end.x = proj.ResearchViewX * 190f;
             end.y = (proj.ResearchViewY * 100f) + 25f;
-            if (selectedProject != null && (selectedProject == project || selectedProject == proj))
+            if (selectedProject != null && (selectedProject == project || selectedProject == proj) && i == 1)
             {
-                if (i == 1)
-                {
-                    Widgets.DrawLine(start, end, TexUI.HighlightLineResearchColor, 4f);
-                }
+                Widgets.DrawLine(start, end, TexUI.HighlightLineResearchColor, 4f);
             }
 
             if (i == 0)
@@ -180,13 +177,10 @@ public static class SRTSHelper
 
             SRTSMod.mod.settings.disallowedBombs ??= [];
 
-            foreach (var td in CEthings)
+            foreach (var td in CEthings.Where(td => !SRTSMod.mod.settings.allowedBombs.Contains(td.defName) &&
+                                                    !SRTSMod.mod.settings.disallowedBombs.Contains(td.defName)))
             {
-                if (!SRTSMod.mod.settings.allowedBombs.Contains(td.defName) &&
-                    !SRTSMod.mod.settings.disallowedBombs.Contains(td.defName))
-                {
-                    SRTSMod.mod.settings.allowedBombs.Add(td.defName);
-                }
+                SRTSMod.mod.settings.allowedBombs.Add(td.defName);
             }
 
             return;
@@ -198,13 +192,10 @@ public static class SRTSHelper
 
         SRTSMod.mod.settings.disallowedBombs ??= [];
 
-        foreach (var td in things)
+        foreach (var td in things.Where(td => !SRTSMod.mod.settings.allowedBombs.Contains(td.defName) &&
+                                              !SRTSMod.mod.settings.disallowedBombs.Contains(td.defName)))
         {
-            if (!SRTSMod.mod.settings.allowedBombs.Contains(td.defName) &&
-                !SRTSMod.mod.settings.disallowedBombs.Contains(td.defName))
-            {
-                SRTSMod.mod.settings.allowedBombs.Add(td.defName);
-            }
+            SRTSMod.mod.settings.allowedBombs.Add(td.defName);
         }
     }
 }

@@ -6,4 +6,30 @@
     <BuildType Name="Release" />
   </Configurations>
   <Project Path="NephsCarryalls.csproj" />
+  <Folder Name="/XML/Languages/English/Keyed/">
+    <File Path="../Languages/English/Keyed/TranslationKeys.xml" />
+  </Folder>
+  <Folder Name="/XML/1.7/Defs/DamageDefs/">
+    <File Path="../1.7/Defs/DamageDefs/Damages_Carryall.xml" />
+  </Folder>
+  <Folder Name="/XML/1.7/Defs/ThingDefs/">
+    <File Path="../1.7/Defs/ThingDefs/Buildings_Carryalls.xml" />
+    <File Path="../1.7/Defs/ThingDefs/Things_Carryalls.xml" />
+    <File Path="../1.7/Defs/ThingDefs/Things_ETC.xml" />
+  </Folder>
+  <Folder Name="/XML/1.7/Defs/SoundDefs/">
+    <File Path="../1.7/Defs/SoundDefs/World_Oneshots_Misc.xml" />
+  </Folder>
+  <Folder Name="/XML/1.7/Defs/WorldObjectDef/">
+    <File Path="../1.7/Defs/WorldObjectDef/WorldObject_Carryalls.xml" />
+  </Folder>
+  <Folder Name="/XML/1.7/Patches/">
+    <File Path="../1.7/Patches/DesignationCategoryPatches.xml" />
+  </Folder>
+  <Folder Name="/XML/About/">
+    <File Path="../About/about.xml" />
+  </Folder>
+  <Folder Name="/XML/1.7/Defs/Research/">
+    <File Path="../1.7/Defs/Research/Research.xml" />
+  </Folder>
 </Solution>

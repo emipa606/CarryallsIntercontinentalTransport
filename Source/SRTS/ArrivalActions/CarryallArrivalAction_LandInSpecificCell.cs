@@ -38,13 +38,12 @@ public class CarryallArrivalAction_LandInSpecificCell : TransportersArrivalActio
         return CanLandInSpecificCell(pods, mapParent);
     }
 
-    public override void Arrived(List<ActiveTransporterInfo> pods, PlanetTile tile)
+    public override void Arrived(List<ActiveTransporterInfo> transporters, PlanetTile tile)
     {
-        var lookTarget = TransportersArrivalActionUtility.GetLookTarget(pods);
+        var lookTarget = TransportersArrivalActionUtility.GetLookTarget(transporters);
         Messages.Message("MessageTransportPodsArrived".Translate(), lookTarget, MessageTypeDefOf.TaskCompletion);
 
-        //
-        DropCarryall(pods, cell, mapParent.Map);
+        DropCarryall(transporters, cell, mapParent.Map);
     }
 
     private static void DropCarryall(List<ActiveTransporterInfo> dropPods, IntVec3 near, Map map)

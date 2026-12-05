@@ -16,9 +16,9 @@ public class BombingTargeter
 
     private Action actionWhenFinished;
 
-    private ThingDef bomber;
-
     private BombingType bombType;
+
+    private ThingDef bomber;
 
     private Pawn caster;
 
@@ -30,9 +30,9 @@ public class BombingTargeter
 
     private List<LocalTargetInfo> selections = [];
 
-    private float targetingLength;
-
     private TargetingParameters targetParams;
+
+    private float targetingLength;
     private bool IsTargeting => action != null;
 
     public void BeginTargeting(TargetingParameters targetParams,
@@ -50,7 +50,7 @@ public class BombingTargeter
         this.bombType = bombType;
     }
 
-    public void StopTargeting()
+    private void StopTargeting()
     {
         if (actionWhenFinished != null)
         {
@@ -144,35 +144,42 @@ public class BombingTargeter
         targetingLength = Vector3.Distance(selections[0].CenterVector3,
             UI.MouseMapPosition().ToIntVec3().ToVector3Shifted());
         GenDraw.DrawTargetHighlight(new LocalTargetInfo(selections[0].Cell));
-        if (bombType == BombingType.carpet)
+        switch (bombType)
         {
-            GenDraw.DrawRadiusRing(selections[0].Cell, SRTSMod.GetStatFor<int>(bomber.defName, StatName.radiusDrop));
-
-            numRings =
-                ((int)(targetingLength / SRTSMod.GetStatFor<float>(bomber.defName, StatName.distanceBetweenDrops)))
-                .Clamp(0, SRTSMod.GetStatFor<int>(bomber.defName, StatName.numberBombs));
-
-            if (SRTSMod.mod.settings.expandBombPoints && numRings >= 1)
+            case BombingType.carpet:
             {
-                GenDraw.DrawRadiusRing(UI.MouseMapPosition().ToIntVec3(),
+                GenDraw.DrawRadiusRing(selections[0].Cell,
                     SRTSMod.GetStatFor<int>(bomber.defName, StatName.radiusDrop));
-                GenDraw.DrawTargetHighlight(new LocalTargetInfo(UI.MouseMapPosition().ToIntVec3()));
-            }
 
-            for (var i = 1; i < numRings - (SRTSMod.mod.settings.expandBombPoints ? 1 : 0); i++)
-            {
-                var cellTargeted = TargeterToCell(i);
-                GenDraw.DrawRadiusRing(cellTargeted, SRTSMod.GetStatFor<int>(bomber.defName, StatName.radiusDrop));
-                GenDraw.DrawTargetHighlight(new LocalTargetInfo(cellTargeted));
+                numRings =
+                    ((int)(targetingLength / SRTSMod.GetStatFor<float>(bomber.defName, StatName.distanceBetweenDrops)))
+                    .Clamp(0, SRTSMod.GetStatFor<int>(bomber.defName, StatName.numberBombs));
+
+                if (SRTSMod.mod.settings.expandBombPoints && numRings >= 1)
+                {
+                    GenDraw.DrawRadiusRing(UI.MouseMapPosition().ToIntVec3(),
+                        SRTSMod.GetStatFor<int>(bomber.defName, StatName.radiusDrop));
+                    GenDraw.DrawTargetHighlight(new LocalTargetInfo(UI.MouseMapPosition().ToIntVec3()));
+                }
+
+                for (var i = 1; i < numRings - (SRTSMod.mod.settings.expandBombPoints ? 1 : 0); i++)
+                {
+                    var cellTargeted = TargeterToCell(i);
+                    GenDraw.DrawRadiusRing(cellTargeted, SRTSMod.GetStatFor<int>(bomber.defName, StatName.radiusDrop));
+                    GenDraw.DrawTargetHighlight(new LocalTargetInfo(cellTargeted));
+                }
+
+                break;
             }
-        }
-        else if (bombType == BombingType.precise)
-        {
-            var centeredTarget = TargeterCentered();
-            GenDraw.DrawTargetHighlight(new LocalTargetInfo(centeredTarget));
-            GenDraw.DrawTargetHighlight(new LocalTargetInfo(UI.MouseMapPosition().ToIntVec3()));
-            GenDraw.DrawRadiusRing(centeredTarget,
-                SRTSMod.GetStatFor<int>(bomber.defName, StatName.radiusDrop) * RadiusPreciseMultiplier);
+            case BombingType.precise:
+            {
+                var centeredTarget = TargeterCentered();
+                GenDraw.DrawTargetHighlight(new LocalTargetInfo(centeredTarget));
+                GenDraw.DrawTargetHighlight(new LocalTargetInfo(UI.MouseMapPosition().ToIntVec3()));
+                GenDraw.DrawRadiusRing(centeredTarget,
+                    SRTSMod.GetStatFor<int>(bomber.defName, StatName.radiusDrop) * RadiusPreciseMultiplier);
+                break;
+            }
         }
     }
 
@@ -205,16 +212,20 @@ public class BombingTargeter
 
     private IEnumerable<IntVec3> BombCellsFinalized()
     {
-        if (bombType == BombingType.carpet)
+        switch (bombType)
         {
-            for (var i = 0; i < numRings; i++)
+            case BombingType.carpet:
             {
-                yield return TargeterToCell(i);
+                for (var i = 0; i < numRings; i++)
+                {
+                    yield return TargeterToCell(i);
+                }
+
+                break;
             }
-        }
-        else if (bombType == BombingType.precise)
-        {
-            yield return TargeterCentered();
+            case BombingType.precise:
+                yield return TargeterCentered();
+                break;
         }
     }
 

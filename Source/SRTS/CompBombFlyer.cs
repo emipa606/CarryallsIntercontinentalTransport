@@ -10,9 +10,9 @@ namespace SRTS;
 
 public class CompBombFlyer : ThingComp
 {
-    public BombingType bombType;
-    public Building SRTS_Launcher => parent as Building;
-    public CompLaunchableSRTS CompLauncher => SRTS_Launcher.GetComp<CompLaunchableSRTS>();
+    private BombingType bombType;
+    private Building SRTS_Launcher => parent as Building;
+    private CompLaunchableSRTS CompLauncher => SRTS_Launcher.GetComp<CompLaunchableSRTS>();
     public CompProperties_BombsAway Props => (CompProperties_BombsAway)props;
 
     public override IEnumerable<Gizmo> CompGetGizmosExtra()
@@ -26,14 +26,7 @@ public class CompBombFlyer : ThingComp
                 icon = TexCommand.Attack,
                 action = delegate
                 {
-                    var num = 0;
-                    foreach (var t in CompLauncher.Transporter.innerContainer)
-                    {
-                        if (t is Pawn { IsColonist: true })
-                        {
-                            num++;
-                        }
-                    }
+                    var num = CompLauncher.Transporter.innerContainer.Count(t => t is Pawn { IsColonist: true });
 
                     if (SRTSMod.mod.settings.passengerLimits)
                     {
@@ -172,7 +165,7 @@ public class CompBombFlyer : ThingComp
                         x.Cell.InBounds(targetMap) && (!x.Cell.GetRoof(targetMap)?.isThickRoof ?? true)
                 };
 
-                SRTSHelper.targeter.BeginTargeting(bombingTargetingParams,
+                SRTSHelper.Targeter.BeginTargeting(bombingTargetingParams,
                     delegate(IEnumerable<IntVec3> cells, Pair<IntVec3, IntVec3> targetPoints)
                     {
                         TryLaunchBombRun(target.Tile, targetPoints, cells, targetMapParent);
@@ -201,8 +194,8 @@ public class CompBombFlyer : ThingComp
             return;
         }
 
-        if (!CompLauncher.LoadingInProgressOrReadyToLaunch || !CompLauncher.AllInGroupConnectedToFuelingPort ||
-            !CompLauncher.AllFuelingPortSourcesInGroupHaveAnyFuel)
+        if (!CompLauncher.LoadingInProgressOrReadyToLaunch || !CompLaunchableSRTS.AllInGroupConnectedToFuelingPort ||
+            !CompLaunchableSRTS.AllFuelingPortSourcesInGroupHaveAnyFuel)
         {
             return;
         }

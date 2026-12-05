@@ -4,15 +4,15 @@ namespace SRTS;
 
 public class CompProperties_BombsAway : CompProperties
 {
-    public float distanceBetweenDrops = 5f;
+    public readonly float distanceBetweenDrops = 5f;
+
+    public readonly int numberBombs = 3;
+    public readonly int precisionBombingNumBombs = 1;
+    public readonly int radiusOfDrop = 10;
+    public readonly float speed = 0.8f;
 
     public ThingDef eastSkyfaller;
-
-    public int numberBombs = 3;
-    public int precisionBombingNumBombs = 1;
-    public int radiusOfDrop = 10;
     public SoundDef soundFlyBy;
-    public float speed = 0.8f;
     public ThingDef westSkyfaller;
 
     public CompProperties_BombsAway()
